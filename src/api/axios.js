@@ -1,0 +1,32 @@
+import axios from "axios";
+import { getToken, logout } from "../utils/auth";
+
+const API = axios.create({
+  baseURL: "http://127.0.0.1:8000/api/auth/",
+});
+
+// 🔹 Attach token to every request
+API.interceptors.request.use(
+  (config) => {
+    const token = getToken();
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// 🔹 Auto-logout if token is invalid/expired
+API.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      logout();
+      window.location.href = "/login";
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default API;
